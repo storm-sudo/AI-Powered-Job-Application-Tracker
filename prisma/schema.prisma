@@ -1,0 +1,256 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  password      String?
+  role          UserRole  @default(USER)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts      Account[]
+  sessions      Session[]
+  applications  Application[]
+  resumes       Resume[]
+  reminders     Reminder[]
+  aiUsage       AiUsageLog[]
+
+  @@index([email])
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Resume {
+  id           String   @id @default(cuid())
+  userId       String
+  name         String
+  s3Key        String
+  s3Url        String
+  parsedText   String?  @db.Text
+  isDefault    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  applications Application[]
+
+  @@index([userId])
+}
+
+model Application {
+  id              String            @id @default(cuid())
+  userId          String
+  resumeId        String?
+
+  companyName     String
+  jobTitle        String
+  jobDescription  String?           @db.Text
+  jobUrl          String?
+  salaryMin       Int?
+  salaryMax       Int?
+  currency        String?           @default("INR")
+  location        String?
+  locationType    LocationType?     @default(REMOTE)
+
+  status          ApplicationStatus @default(SAVED)
+  priority        Priority          @default(MEDIUM)
+
+  appliedDate     DateTime?
+  deadlineDate    DateTime?
+  interviewDate   DateTime?
+  offerDate       DateTime?
+  rejectedDate    DateTime?
+
+  fitScore        Int?
+  fitSummary      String?           @db.Text
+  fitBreakdown    Json?
+  resumeSuggestions Json?
+  interviewTopics Json?
+  coverLetterDraft String?          @db.Text
+  aiAnalyzedAt    DateTime?
+
+  source          String?
+  contactName     String?
+  contactEmail    String?
+  contactLinkedIn String?
+  notes           String?           @db.Text
+  isFavorite      Boolean           @default(false)
+  isArchived      Boolean           @default(false)
+
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  user            User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  resume          Resume?           @relation(fields: [resumeId], references: [id])
+  statusHistory   StatusHistory[]
+  reminders       Reminder[]
+  tags            ApplicationTag[]
+  interviews      Interview[]
+
+  @@index([userId])
+  @@index([userId, status])
+  @@index([userId, isArchived])
+}
+
+enum ApplicationStatus {
+  SAVED
+  APPLIED
+  SCREENING
+  INTERVIEW
+  OFFER
+  ACCEPTED
+  REJECTED
+  WITHDRAWN
+  GHOSTED
+}
+
+enum LocationType {
+  REMOTE
+  HYBRID
+  ONSITE
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  DREAM
+}
+
+model StatusHistory {
+  id            String            @id @default(cuid())
+  applicationId String
+  fromStatus    ApplicationStatus?
+  toStatus      ApplicationStatus
+  changedAt     DateTime          @default(now())
+  note          String?
+
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId])
+}
+
+model Interview {
+  id            String        @id @default(cuid())
+  applicationId String
+  round         Int           @default(1)
+  type          InterviewType
+  scheduledAt   DateTime
+  duration      Int?
+  location      String?
+  interviewers  String?
+  notes         String?       @db.Text
+  outcome       String?
+  createdAt     DateTime      @default(now())
+
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId])
+}
+
+enum InterviewType {
+  SCREENING
+  TECHNICAL
+  SYSTEM_DESIGN
+  HR
+  CULTURAL
+  ASSIGNMENT
+  FINAL
+}
+
+model Reminder {
+  id            String       @id @default(cuid())
+  userId        String
+  applicationId String?
+  title         String
+  message       String?
+  scheduledAt   DateTime
+  sentAt        DateTime?
+  isSent        Boolean      @default(false)
+  type          ReminderType @default(FOLLOW_UP)
+
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  application   Application? @relation(fields: [applicationId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([scheduledAt, isSent])
+}
+
+enum ReminderType {
+  FOLLOW_UP
+  INTERVIEW_PREP
+  DEADLINE
+  CUSTOM
+}
+
+model Tag {
+  id           String           @id @default(cuid())
+  name         String           @unique
+  color        String           @default("#6366f1")
+  applications ApplicationTag[]
+}
+
+model ApplicationTag {
+  applicationId String
+  tagId         String
+
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  tag           Tag         @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([applicationId, tagId])
+}
+
+model AiUsageLog {
+  id          String   @id @default(cuid())
+  userId      String
+  feature     String
+  tokensUsed  Int?
+  cost        Float?
+  createdAt   DateTime @default(now())
+
+  user        User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
