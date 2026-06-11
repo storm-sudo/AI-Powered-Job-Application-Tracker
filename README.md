@@ -1,8 +1,13 @@
-# 🚀 JobTrackr — AI-Powered Job Application Tracker
+# Portfolio Project Showcase: JobTrackr (AI-Powered Job Application Tracker)
 
-A production-grade, full-stack job application tracking and optimization platform built to demonstrate advanced software engineering practices, clean architecture, and practical AI integration. 
+## 📌 Project Overview
+**JobTrackr** is an enterprise-grade, full-stack web application designed as an AI-augmented job search pipeline manager. It features automated resume-to-JD analysis, personalized cover letter generation, predictive interview preparation advice, and transactional email reminders. The platform is designed to build a robust, beautiful, and secure platform that helps developers and job seekers track their applications and use LLM APIs to optimize their success rates.
 
-**JobTrackr** helps job seekers manage their pipeline, optimize their resumes against job descriptions (JDs) using LLM analytics, auto-generate customized cover letters, prepare for interview rounds, and receive automated follow-up reminders via email.
+### 🌟 Key Tech Stack & Features
+- **Frontend**: Next.js 14 / 15 (App Router, React 19/18, TypeScript), Tailwind CSS (Modern utility styles with custom dark-mode theme), Anime.js v4 (Advanced physics-based micro-animations and page entrance transitions), Recharts (Interactive charts and telemetry displays), Lucide React.
+- **Backend**: Next.js Route Handlers (RESTful API architecture), Prisma ORM 7 (Integrated with `@prisma/config` and connection management), PostgreSQL (Relational database hosting), Prisma Pg Driver Adapter (`@prisma/adapter-pg` + `pg` Pools) for serverless-ready connections.
+- **Services & APIs**: Anthropic SDK (Claude 3.5 Sonnet) & OpenAI SDK (GPT-4o), Resend API (Transactional email system), AWS S3 SDK (Presigned post links for secure client-side resume uploads), Upstash Redis (Sliding-window API rate limiting).
+- **Testing & Quality Assurance**: Vitest (Unit test runner), React Testing Library & `@testing-library/jest-dom`.
 
 ---
 
